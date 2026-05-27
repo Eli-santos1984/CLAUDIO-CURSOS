@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agendamento de Aulas | Professor Claudio Henrique</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+
+        .sub {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #38bdf8;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #0ea5e9;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0284c7;
+            transform: scale(1.02);
+        }
+
+        .horarios {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .hora {
+            padding: 12px;
+            background: #1e293b;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .hora:hover {
+            background: #334155;
+        }
+
+        .hora.selected {
+            border-color: #38bdf8;
+            background: #0369a1;
+        }
+
+        .confirmacao {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            display: none;
+        }
+
+        .agenda-info {
+            line-height: 1.8;
+            color: #e2e8f0;
+        }
+
+        @media(max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Professor Claudio Henrique</h1>
+        <p class="sub">Agendamento Online de Aulas Particulares</p>
+
+        <div class="grid">
+
+            <div class="card">
+                <h2>Agendar Aula</h2>
+
+                <form id="formAgenda">
+
+                    <label>Nome do aluno</label>
+                    <input type="text" id="nome" required>
+
+                    <label>E-mail</label>
+                    <input type="email" id="email" required>
+
+                    <label>Telefone</label>
+                    <input type="tel" id="telefone" required>
+
+                    <label>Escolha a data</label>
+                    <input type="date" id="data" required>
+
+                    <label>Escolha o horário</label>
+
+                    <div class="horarios" id="listaHorarios"></div>
+
+                    <input type="hidden" id="horarioSelecionado">
+
+                    <button type="submit">Confirmar Agendamento</button>
+
+                    <div class="confirmacao" id="confirmacao"></div>
+
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Informações da Agenda</h2>
+
+                <div class="agenda-info">
+                    <p><strong>Agenda aberta:</strong> Segunda a Segunda</p>
+                    <p><strong>Horários:</strong> Das 06:00 até 20:00</p>
+                    <p><strong>Confirmação automática:</strong> Sim</p>
+
+                    <p><strong>Notificação ao aluno:</strong> E-mail automático</p>
+                    <p><strong>Professor:</strong> Claudio Henrique</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const horarios = [
+            '06:00', '07:00', '08:00', '09:00', '10:00',
+            '11:00', '12:00', '13:00', '14:00', '15:00',
+            '16:00', '17:00', '18:00', '19:00', '20:00'
+        ];
+
+        const listaHorarios = document.getElementById('listaHorarios');
+        const horarioSelecionado = document.getElementById('horarioSelecionado');
+
+        horarios.forEach(hora => {
+            const div = document.createElement('div');
+            div.classList.add('hora');
+            div.innerText = hora;
+
+            div.addEventListener('click', () => {
+
+                document.querySelectorAll('.hora').forEach(h => {
+                    h.classList.remove('selected');
+                });
+
+                div.classList.add('selected');
+                horarioSelecionado.value = hora;
+            });
+
+            listaHorarios.appendChild(div);
+        });
+
+
+        document.getElementById('formAgenda').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const telefone = document.getElementById('telefone').value;
+            const data = document.getElementById('data').value;
+            const horario = horarioSelecionado.value;
+
+            if (!horario) {
+                alert('Selecione um horário!');
+                return;
+            }
+
+            // SALVAR NO LOCAL STORAGE
+            const agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+            agendamentos.push({
+                nome,
+                email,
+                telefone,
+                data,
+                horario
+            });
+
+            localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+
+
+
+
+
+            // CONFIRMAÇÃO
+            const confirmacao = document.getElementById('confirmacao');
+
+            confirmacao.style.display = 'block';
+
+            const mensagemWhatsApp = encodeURIComponent(`Olá ${nome}! Sua aula com o Professor Claudio Henrique foi confirmada.
+
+📅 Data: ${data}
+⏰ Horário: ${horario}
+
+Obrigado pelo agendamento!`);
+
+            const numeroLimpo = telefone.replace(/\D/g, '');
+            const whatsappURL = `https://wa.me/55${numeroLimpo}?text=${mensagemWhatsApp}`;
+
+            confirmacao.innerHTML = `
+        ✅ Aula agendada com sucesso!<br><br>
+
+        <strong>Aluno:</strong> ${nome}<br>
+        <strong>Data:</strong> ${data}<br>
+        <strong>Horário:</strong> ${horario}<br>
+        <strong>Telefone:</strong> ${telefone}<br><br>
+
+        Clique abaixo para enviar a confirmação diretamente ao aluno:<br><br>
+
+        <a href="${whatsappURL}" target="_blank" style="background:#22c55e;color:white;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;">
+          Enviar Confirmação no WhatsApp
+        </a>
+      `;
+
+            this.reset();
+
+            document.querySelectorAll('.hora').forEach(h => {
+                h.classList.remove('selected');
+            });
+
+        });
+
+
+
+
+
+        // BLOQUEAR DATAS PASSADAS
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('data').setAttribute('min', hoje);
+
+    </script>
+
+</body>
+
+</html>
+```
